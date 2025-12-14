@@ -1,0 +1,30 @@
+version: "3.9"
+
+services:
+  web:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: ["daphne", "-b", "0.0.0.0", "-p", "8000", "core.asgi:application"]
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7
+    container_name: redis_broker
+    ports:
+      - "6379:6379"
+
+  celery:
+    build:
+      context: ./backend
+    container_name: celery_worker
+    command: ["celery", "-A", "core", "worker", "--loglevel=info"]
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - redis
